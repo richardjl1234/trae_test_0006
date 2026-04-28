@@ -109,6 +109,7 @@
             background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 100%);
             border-radius: 16px;
             border: 3px solid #A5D6A7;
+            position: relative;
         }
         
         .tile {
@@ -804,26 +805,50 @@
             }
             
             drawPath(path) {
-                const boardRect = this.gameBoard.getBoundingClientRect();
                 const tileSize = 60;
                 const gap = 8;
+                const padding = 16;
+                
+                const getPosition = (row, col) => {
+                    let x, y;
+                    if (col < 0) {
+                        x = -gap;
+                    } else if (col >= this.cols) {
+                        x = this.cols * (tileSize + gap) + gap;
+                    } else {
+                        x = col * (tileSize + gap) + tileSize / 2;
+                    }
+                    
+                    if (row < 0) {
+                        y = -gap;
+                    } else if (row >= this.rows) {
+                        y = this.rows * (tileSize + gap) + gap;
+                    } else {
+                        y = row * (tileSize + gap) + tileSize / 2;
+                    }
+                    
+                    return { x, y };
+                };
                 
                 for (let i = 0; i < path.length - 1; i++) {
                     const line = document.createElement('div');
                     line.className = 'connection-line';
                     
-                    const x1 = path[i].col * (tileSize + gap) + tileSize / 2;
-                    const y1 = path[i].row * (tileSize + gap) + tileSize / 2;
-                    const x2 = path[i + 1].col * (tileSize + gap) + tileSize / 2;
-                    const y2 = path[i + 1].row * (tileSize + gap) + tileSize / 2;
+                    const start = getPosition(path[i].row, path[i].col);
+                    const end = getPosition(path[i + 1].row, path[i + 1].col);
+                    
+                    const x1 = start.x;
+                    const y1 = start.y;
+                    const x2 = end.x;
+                    const y2 = end.y;
                     
                     const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
                     const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
                     
                     line.style.width = length + 'px';
                     line.style.height = '4px';
-                    line.style.left = (boardRect.left + x1 - this.gameBoard.getBoundingClientRect().left) + 'px';
-                    line.style.top = (boardRect.top + y1 - this.gameBoard.getBoundingClientRect().top) + 'px';
+                    line.style.left = (padding + x1) + 'px';
+                    line.style.top = (padding + y1) + 'px';
                     line.style.transform = `rotate(${angle}deg)`;
                     line.style.transformOrigin = '0 50%';
                     
