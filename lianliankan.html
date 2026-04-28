@@ -809,22 +809,40 @@
                 const gap = 8;
                 const padding = 16;
                 
-                const getPosition = (row, col) => {
+                const getEdgePoint = (row, col, nextRow, nextCol) => {
                     let x, y;
-                    if (col < 0) {
-                        x = -gap;
-                    } else if (col >= this.cols) {
-                        x = this.cols * (tileSize + gap) + gap;
-                    } else {
-                        x = col * (tileSize + gap) + tileSize / 2;
-                    }
                     
-                    if (row < 0) {
-                        y = -gap;
-                    } else if (row >= this.rows) {
-                        y = this.rows * (tileSize + gap) + gap;
-                    } else {
+                    if (row >= 0 && row < this.rows && col >= 0 && col < this.cols) {
+                        if (nextRow === row) {
+                            if (col < nextCol) {
+                                x = (col + 1) * (tileSize + gap) - gap / 2;
+                            } else {
+                                x = col * (tileSize + gap) + gap / 2;
+                            }
+                            y = row * (tileSize + gap) + tileSize / 2;
+                        } else {
+                            x = col * (tileSize + gap) + tileSize / 2;
+                            if (row < nextRow) {
+                                y = (row + 1) * (tileSize + gap) - gap / 2;
+                            } else {
+                                y = row * (tileSize + gap) + gap / 2;
+                            }
+                        }
+                    } else if (row < 0 && col >= 0 && col < this.cols) {
+                        x = col * (tileSize + gap) + tileSize / 2;
+                        y = -gap / 2;
+                    } else if (row >= this.rows && col >= 0 && col < this.cols) {
+                        x = col * (tileSize + gap) + tileSize / 2;
+                        y = this.rows * (tileSize + gap) + gap / 2;
+                    } else if (col < 0 && row >= 0 && row < this.rows) {
+                        x = -gap / 2;
                         y = row * (tileSize + gap) + tileSize / 2;
+                    } else if (col >= this.cols && row >= 0 && row < this.rows) {
+                        x = this.cols * (tileSize + gap) + gap / 2;
+                        y = row * (tileSize + gap) + tileSize / 2;
+                    } else {
+                        x = col < 0 ? -gap / 2 : (col >= this.cols ? this.cols * (tileSize + gap) + gap / 2 : col * (tileSize + gap) + tileSize / 2);
+                        y = row < 0 ? -gap / 2 : (row >= this.rows ? this.rows * (tileSize + gap) + gap / 2 : row * (tileSize + gap) + tileSize / 2);
                     }
                     
                     return { x, y };
@@ -834,8 +852,8 @@
                     const line = document.createElement('div');
                     line.className = 'connection-line';
                     
-                    const start = getPosition(path[i].row, path[i].col);
-                    const end = getPosition(path[i + 1].row, path[i + 1].col);
+                    const start = getEdgePoint(path[i].row, path[i].col, path[i + 1].row, path[i + 1].col);
+                    const end = getEdgePoint(path[i + 1].row, path[i + 1].col, path[i].row, path[i].col);
                     
                     const x1 = start.x;
                     const y1 = start.y;
